@@ -44,7 +44,7 @@ Unless the $url parameter passed to OAuth::api() is a valid URL, this will be pr
 @default/OAuthMicrosoft String "https://apis.live.net/v5.0".
 @default/OAuthYahoo String "https://social.yahooapis.com/v1".</pre>
 
-dialog->token_auth: Automatically attach the access token to requests made by OAuth::api().
+api->token_auth: Automatically attach the access token to requests made by OAuth::api().
 ------------
 To disable automatically sending an access token set this to false.  
 To send the access token in the access_token parameter set this to true or 1.  
