@@ -1,3 +1,5 @@
+__Note:__ All options are stored in an array. Options like dialog->base_url is not in an object, but an array, so it's real name is OAuth::options["dialog"]["base_url"], not OAuth::options["dialog"]->base_url. See Function Reference for more information about updating options and how they are stored.
+
 session_prefix: Prefix for session data.
 ------------
 To disable session data set this to false.  
@@ -97,3 +99,17 @@ Exceptions are still thrown for invalid function parameters even if this is set 
 @default/OAuthGoogle Boolean(true).
 @default/OAuthMicrosoft Boolean(true).
 @default/OAuthYahoo Boolean(true).</pre>
+
+access_token: Set a default access token when creating the object.
+------------
+__Note:__ This can only be used when creating the object.  
+When this is set, the constructor will not search the session data for an access token.  
+When an access token is set like this, the access token in the session will not be updated.  
+This is useful when the built-in session functionality is disabled.
+
+<pre>@values String(*) *.
+@default null.
+@default/OAuthFacebook null.
+@default/OAuthGoogle null.
+@default/OAuthMicrosoft null.
+@default/OAuthYahoo null</pre>
