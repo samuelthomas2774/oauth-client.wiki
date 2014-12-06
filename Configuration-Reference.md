@@ -1,4 +1,4 @@
-__Note:__ All options are stored in an array. Options like dialog->base_url is not in an object, but an array, so it's real name is OAuth::options["dialog"]["base_url"], not OAuth::options["dialog"]->base_url. See Function Reference for more information about updating options and how they are stored.
+__Note:__ All options are stored in an array. Options like dialog->base_url is not in an object, but an array, so it's real name is OAuth::options["dialog"]["base_url"], not OAuth::options["dialog"]->base_url. See [Function Reference](/samuelthomas2774/oauth-client/wiki/Function-Reference) for more information about updating options and how they are stored.
 
 session_prefix: Prefix for session data.
 ------------
