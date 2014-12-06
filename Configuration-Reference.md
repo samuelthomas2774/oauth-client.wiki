@@ -13,7 +13,7 @@ Set this to any string to enable session data and use this string as a prefix to
 
 dialog->base_url: URL of the Login Dialog.
 ------------
-This must be a valid URL and may NOT contain "?".
+This must be a valid URL and __must not__ contain "?".
 
 <pre>@values String(*) *.
 @default String "https://facebook.com/dialog/oauth".
