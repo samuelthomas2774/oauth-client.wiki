@@ -1,7 +1,7 @@
 session_prefix: Prefix for session data.
 ------------
 To disable session data set this to false.  
-Set this to any string to enable session data and use this string as a prefix to all variables.
+Set this to any string to enable session data and use this string as a prefix to all variable names.
 
 <pre>@values Boolean(false).
 @values String(*) *.
