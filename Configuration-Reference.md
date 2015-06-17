@@ -1,9 +1,7 @@
-__Note:__ All options are stored in an array. Options like dialog->base_url is not in an object, but an array, so it's real name is OAuth::options["dialog"]["base_url"], not OAuth::options["dialog"]->base_url. See [Function Reference](/samuelthomas2774/oauth-client/wiki/Function-Reference) for more information about updating options and how they are stored.
-
 session_prefix: Prefix for session data.
 ------------
 To disable session data set this to false.  
-Set this to any string to enable session data and use this string as a prefix to all variable names.
+Set this to any string to enable session data and prepend this string to all variable names.
 
 <pre>@values Boolean(false).
 @values String(*) *.
@@ -21,8 +19,8 @@ dialog->base_url: URL of the Login Dialog.
 This must be a valid URL and __must not__ contain "?".
 
 <pre>@values String(*) *.
-@default String "https://facebook.com/dialog/oauth".
-@default/OAuthFacebook String "https://facebook.com/v2.2/dialog/oauth".
+@default String "https://mydatastore.com/oauth/authorize". // **MUST** be changed
+@default/OAuthFacebook String "https://facebook.com/v2.3/dialog/oauth".
 @default/OAuthGoogle String "https://accounts.google.com/o/oauth2/auth".
 @default/OAuthMicrosoft String "https://login.live.com/oauth20_authorize.srf".
 @default/OAuthYahoo String "https://api.login.yahoo.com/oauth2/request_auth".
@@ -44,13 +42,13 @@ Separator of scopes in the scope parameter for the Login Dialog.
 @default/OAuthLinkedIn String " ".
 @default/OAuthSpotify String " ".</pre>
 
-api->base_url: Base URL for the OAuth::api() function.
+api->base_url: Base URL for the OAuth2::api() function.
 ------------
-Unless the $url parameter passed to OAuth::api() is a valid URL, this will be prepended to the URL for all requests.
+Unless the $url parameter passed to OAuth2::api() is a valid URL, this will be prepended to the URL for all requests.
 
 <pre>@values String(*) *.
-@default String "https://graph.facebook.com/v2.1".
-@default/OAuthFacebook String "https://graph.facebook.com/v2.2".
+@default String "https://api.mydatastore.com". // **MUST** be changed
+@default/OAuthFacebook String "https://graph.facebook.com/v2.3".
 @default/OAuthGoogle String "https://www.googleapis.com/oauth2/v2".
 @default/OAuthMicrosoft String "https://apis.live.net/v5.0".
 @default/OAuthYahoo String "https://social.yahooapis.com/v1".
@@ -58,7 +56,7 @@ Unless the $url parameter passed to OAuth::api() is a valid URL, this will be pr
 @default/OAuthLinkedIn String "https://api.linkedin.com/v1".
 @default/OAuthSpotify String "https://api.spotify.com/v1".</pre>
 
-api->token_auth: Automatically attach the access token to requests made by OAuth::api().
+api->token_auth: Automatically attach the access token to requests made by OAuth2::api().
 ------------
 To disable automatically sending an access token set this to false.  
 To send the access token in the access_token parameter set this to true or 1.  
@@ -75,7 +73,7 @@ To send the access token in the Authorization header set this to 2.
 @default/OAuthLinkedIn Integer(2).
 @default/OAuthSpotify Integer(2).</pre>
 
-api->headers: An array of default headers for requests made by OAuth::api().
+api->headers: An array of default headers for requests made by OAuth2::api().
 ------------
 This should be an associative array of HTTP headers to send with the request.  
 Headers set here can be overwritten by adding it to the $headers parameter when creating the request.  
@@ -95,11 +93,11 @@ api->callback: Function to be exected after the request has been executed.
 ------------
 A function to be executed after a request has been executed.  
 The function should accept three parameters:
-- Object instanceof OAuth.
+- Object instanceof OAuth2.
 - Object instanceof OAuthRequest.
 - cURL.
 
-<pre>@values Function(OAuth $oauth, OAuthRequest $request, $curl).
+<pre>@values Function(OAuth2 $oauth, OAuthRequest $request, $curl).
 @default null.
 @default/OAuthFacebook null.
 @default/OAuthGoogle null.
@@ -112,8 +110,8 @@ The function should accept three parameters:
 requests->{"/oauth/token"}: OAuth 2.0 Token endpoint.
 ------------
 The URL of the token endpoint.  
-This is used in the default requests in:
-- OAuth::getAccessTokenFromCode();
+This is used by:
+- OAuth2::getAccessTokenFromCode();
 
 <pre>@values String(*) *.
 @default String "/oauth/token".
@@ -128,10 +126,11 @@ This is used in the default requests in:
 requests->{"/oauth/token:response"}: Sets the response type for the OAuth 2.0 Token endpoint.
 ------------
 The Response Type of the token endpoint.  
-This is used in the default requests in:
-- OAuth::getAccessTokenFromCode();
+This is used by:
+- OAuth2::getAccessTokenFromCode();
+- OAuth2::validateAccessToken();
 
-<pre>@values String(*) "json"|"query".
+<pre>@values String(*) "json"|"query"|"xml".
 @default String "json".
 @default/OAuthFacebook String "query".
 @default/OAuthGoogle String "json".
@@ -144,8 +143,8 @@ This is used in the default requests in:
 requests->{"/oauth/token/debug"}: URL for debugging access tokens.
 ------------
 The URL of the token endpoint.  
-This is used in the default requests in:
-- OAuth::validateAccessToken();
+This is used by:
+- OAuth2::validateAccessToken();
 
 <pre>@values String(*) *.
 @default String "/oauth/token/debug".
@@ -161,8 +160,8 @@ errors->throw: throw new Exception() on error.
 ------------
 To enable throwing Exceptions on errors set this to true.  
 To disable throwing Exceptions on errors set this to false.  
-<code>$request->execute()</code> will always return true if the request was successful, and false if not.  
-If <code>$request->execute()</code> returns false, you will have to check <code>$oauth->error</code> or <code>$request->error</code> to see details about the error returned from the server.  
+`$request->execute()` will always return true if the request was successful, and false if not.  
+If `$request->execute()` returns false, you will have to check `$oauth->error` or `$request->error` to see details about the error returned from the server.  
 Exceptions are still thrown for invalid function parameters even if this is set to false.
 
 <pre>@values Boolean(true|false).
@@ -191,3 +190,21 @@ This is useful when the built-in session functionality is disabled.
 @default/OAuthGitHub null.
 @default/OAuthLinkedIn null.
 @default/OAuthSpotify null.</pre>
+
+OAuthFacebook/api->version: Preset API and Login Dialog setting.
+------------
+__Note:__ This can only be used when creating the object.  
+__Note:__ This is only supported by OAuthFacebook. Other classes will ignore this.  
+This can also be set with the OAuthFacebook::setVersion() method.
+When this is set, the constructor will replace dialog->base_url, dialog->scope_separator, api->base_url, requests->{"/oauth/token"}, requests->{"/oauth/token:response"} and requests->{"/oauth/token/debug"} with default values.
+
+This supports setting the Graph API version to:
+- v1.0 (1)
+- v2.0 (2)
+- v2.1 (2.1)
+- v2.2 (2.2)
+- v2.3 (2.3)
+
+<pre>@values Integer(1|2).
+@values Float(2.1|2.2|2.3).
+@default/OAuthFacebook null.</pre>
