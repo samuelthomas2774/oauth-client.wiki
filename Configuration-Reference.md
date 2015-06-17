@@ -1,3 +1,5 @@
+Options are stored in OAuth2::options and can be changed when creating the object with the $options array/object, or by calling OAuth2::options($name, $value) after the object has been created.
+
 session_prefix: Prefix for session data.
 ------------
 To disable session data set this to false.  
