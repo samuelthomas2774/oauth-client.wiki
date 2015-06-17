@@ -1,6 +1,6 @@
 function execute(): Executes the request.
 ------------
-@return void.
+@return Boolean(true|false).
 ```php
 $request->execute();
 
@@ -23,7 +23,7 @@ echo "Client Authentication: " . ($request_info->auth == true ? "Yes" : "No") . 
 function parameter(): Returns / Sets a parameter.
 ------------
 @param String $name: The name of the parameter you want to get / set.  
-@param String $value (Optional): The value of the parameter.  
+@param String $value (Optional): The new value of the parameter.  
 @return void.
 ```php
 $request->parameter($parameter_name); // Get
@@ -31,14 +31,26 @@ $request->parameter($parameter_name, $value); // Set
 
 ```
 
-function response(): Returns the response as a plain text string.
+function response(): Returns the response.
 ------------
-@param Int $response_type (Optional): How the response should be parsed and returned
-@return (String|null).
+@param Integer $response_type (Optional): How the response should be parsed(?) and returned.  
+@return (String|Array|Object|null).
+
+Valid values for $response_type are:
+- OAuth2::responseText: will return the plain text response
+- OAuth2::responseJSONArray: will parse the response as json and return it as an array
+- OAuth2::responseJSONObject: will parse the response as json and return it as an object
+- OAuth2::responseQueryStringArray: will parse the response as a query string and return it as an array
+- OAuth2::responseQueryStringObject: will parse the response as a query string and return it as an object
+- OAuth2::responseXMLArray: will parse the response as xml and return it as an array
+- OAuth2::responseXMLObject: will parse the response as xml and return it as an object
+- OAuth2::responseSimpleXMLObject: will parse the response as xml and return it as a SimpleXML object
+
 ```php
 $response_text = $request->response();
 $response_objectfromjson = $request->response(OAuth2::responseJSONObject);
 $response_arrayfromquerystring = $request->response(OAuth2::responseQueryStringArray);
+$response_simplexmlobject = $request->response(OAuth2::responseSimpleXMLObject);
 
 ```
 
@@ -66,12 +78,28 @@ $response = $request->responseArray();
 
 ```
 
+function responseQueryString(): Returns the response parsed as a query string as an object.
+------------
+@return (Object instanceof stdClass|null).
+```php
+$response = $request->responseQueryString();
+
+```
+
+function responseXMLObject(): Returns the response parsed as xml as an object.
+------------
+@return (Object instanceof stdClass|null).
+```php
+$response = $request->responseXMLObject();
+
+```
+
 function errorInfo(): Returns the error from the last request.
 ------------
 @return (String|null).
 ```php
 $error = $request->errorInfo();
-if($error != null) echo "Facebook returned an error: " . print_r($error, true) . "\n";
+if($error != null) echo "OAuth Provider returned an error: " . print_r($error, true) . "\n";
 
 ```
 
@@ -82,7 +110,6 @@ This is automatically executed when the object is destroyed.
 @return void.
 ```php
 $request->close();
-unset($request);
 
 ```
 __-- OR --__
