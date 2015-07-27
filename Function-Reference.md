@@ -11,6 +11,16 @@ $oauth = new OAuth2($client_id, $client_secret, Array(
 
 ```
 
+function autorun(): Completes tasks automatically.
+------------
+@param Array $allowedactions (Optional): An array of actions this function is allowed to execute.  
+@return Integer: The action that was executed.
+```php
+$action = $oauth->autorun();
+echo "Executed action {$action}\n";
+
+```
+
 function api(): Makes a new request to the server's API.
 ------------
 @param String $method: The request method. Must be OAuth2::GET, OAuth2::POST, OAuth2::PUT, or OAuth2::DELETE.  
@@ -47,6 +57,26 @@ echo "The server returned the access token {$oauth->accessToken()}\nfrom the ref
 
 ```
 
+function getAccessTokenFromUserCredentials(): Tries to get an access token with the user's username and password.
+------------
+@param String $username: The user's username.  
+@param String $password: The user's password.  
+@return Object instanceof stdClass $response: The response from the server. This may contain a new refresh token.
+```php
+$oauth->getAccessTokenFromUserCredentials($_POST["username"], $_POST["password"]);
+echo "The server returned the access token {$oauth->accessToken()}\nfrom the username " . htmlentities($_POST["username"]) . " and password ********\n";
+
+```
+
+function getAccessTokenFromClientCredentials(): Tries to get an access token with the client's id and secret.
+------------
+@return Object instanceof stdClass $response: The response from the server.
+```php
+$oauth->getAccessTokenFromClientCredentials();
+echo "The server returned the access token {$oauth->accessToken()}\nfrom the client id " . htmlentities($oauth->client()->id) . " and secret ********\n";
+
+```
+
 function validateAccessToken(): Returns true if the access token is valid, otherwise returns false.
 ------------
 __Note:__ This function is currently only supported by OAuthFacebook and OAuthTeamViewer.
@@ -69,7 +99,7 @@ function loginURL(): Returns the URL for the Login Dialog.
 @param Array $params (Optional): An array of parameters you want to include in the url.  
 @return String.
 ```php
-$login_url = $oauth->loginURL("http://example.com/facebook/code.php");
+$login_url = $oauth->loginURL("https://example.com/facebook/code.php");
 echo "Click the link to authorize me to access Facebook: &lt;a href=\"{$login_url}\"&gt;{$login_url}&lt;/a&gt;\n";
 
 ```
@@ -83,25 +113,71 @@ function loginButton(): Returns the URL for the Login Dialog wrapped in a HTML &
 @param String $colour (Optional): A colour string. This will be the background colour of the button.  
 @return String.
 ```php
-$login_button = $oauth->loginButton("Login with Facebook", "http://example.com/facebook/code.php");
+$login_button = $oauth->loginButton("Login with Facebook", "https://example.com/facebook/code.php");
 echo "Click the link to authorize me to access Facebook:&lt;br /&gt;\n{$login_button}\n";
 
 ```
 
-function loginRedirect(): Redirects the url to the Login Dialog and stops the script.
+function loginRedirect(): Redirects to the Login Dialog and stops the script.
 ------------
 @param String $redirect_url: The URL you want to redirect to with a code.  
 @param Array $permissions (Optional): An array of permissions (scopes) you want to request.  
 @param Array $params (Optional): An array of parameters you want to include in the url.  
-@return void.
+@return void.  
+@param String $message (Optional): A message to output before stopping the script.
 ```php
-$oauth->loginRedirect("http://example.com/facebook/code.php");
+$oauth->loginRedirect("https://example.com/facebook/code.php");
+
+```
+
+function iloginURL(): Returns the URL for the Implicit Login Dialog.
+------------
+Use this instead of OAuth2::loginURL() when you want the user's browser to handle getting the access token.
+
+@param String $redirect_url: The URL you want to redirect to with an access token.  
+@param Array $permissions (Optional): An array of permissions (scopes) you want to request.  
+@param Array $params (Optional): An array of parameters you want to include in the url.  
+@return String.
+```php
+$login_url = $oauth->iloginURL("https://example.com/facebook/code.php");
+echo "Click the link to authorize me to access Facebook: &lt;a href=\"{$login_url}\"&gt;{$login_url}&lt;/a&gt;\n";
+
+```
+
+function iloginButton(): Returns the URL for the Implicit Login Dialog wrapped in a HTML &lt;a /&gt; tag.
+------------
+Use this instead of OAuth2::loginButton() when you want the user's browser to handle getting the access token.
+
+@param Array $button_text: Text you want displayed in the button. HTML will be encoded.  
+@param String $redirect_url: The URL you want to redirect to with an access token.  
+@param Array $permissions (Optional): An array of permissions (scopes) you want to request.  
+@param Array $params (Optional): An array of parameters you want to include in the url.  
+@param String $colour (Optional): A colour string. This will be the background colour of the button.  
+@return String.
+```php
+$login_button = $oauth->iloginButton("Login with Facebook", "https://example.com/facebook/code.php");
+echo "Click the link to authorize me to access Facebook:&lt;br /&gt;\n{$login_button}\n";
+
+```
+
+function iloginRedirect(): Redirects to the Implicit Login Dialog and stops the script.
+------------
+Use this instead of OAuth2::loginRedirect() when you want the user's browser to handle getting the access token.
+
+@param String $redirect_url: The URL you want to redirect to with an access token.  
+@param Array $permissions (Optional): An array of permissions (scopes) you want to request.  
+@param Array $params (Optional): An array of parameters you want to include in the url.  
+@return void.  
+@param String $message (Optional): A message to output before stopping the script.
+```php
+$oauth->iloginRedirect("https://example.com/facebook/code.php");
 
 ```
 
 function accessToken(): Returns / Sets the current access token.
 ------------
 @param String $token (Optional): The access token you want to set.  
+@param Boolean $session (Optional): Set to false to prevent updating the session token.
 @return void.
 ```php
 $oauth->accessToken(); // Get
@@ -132,6 +208,8 @@ $oauth->options([ "dialog", "base_url" ], "https://www.facebook.com/dialog/oauth
 
 // Set (api->headers["X-Header"] = "X-Value"): Array will be merged
 $oauth->options(Array("api", "headers"), Array("X-Header" => "X-Value"));
+// or
+$oauth->options([ "api", "headers", "X-Header" ], "X-Value");
 
 ```
 
